@@ -46,3 +46,15 @@ an issue with the trace, your distro (`lsb_release -a`) and Bash version.
 Ensure `bats` is installed (`apt-get install -y bats`) and run from the repo
 root: `bats tests/`. The suite forces a predictable `TERM`; a very minimal
 environment without `ncurses` terminfo can still break `clear`/`tput`.
+
+## "Couldn't open a raw socket" (nmap or masscan QUITTING)
+
+You are almost certainly inside the **rootless** podman box (the default on
+Fedora, Bazzite and similar hosts). The container is granted `NET_RAW`, but the
+capability is ineffective over the host's network namespace, so raw-socket
+scans cannot open a socket, even as root inside the box.
+
+SANDEVISTAN handles this automatically: nmap falls back to an unprivileged TCP
+connect scan, and masscan (which has no connect-scan mode) is skipped with a
+message. For a real SYN scan, OS detection or masscan, run the toolkit natively
+on a Debian/Kali host, or use a rootful container.
